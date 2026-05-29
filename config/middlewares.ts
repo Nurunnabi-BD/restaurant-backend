@@ -12,7 +12,6 @@ const config: Core.Config.Middlewares = [
       headers: '*',
     },
   },
-  'strapi::cors',
   'strapi::poweredBy',
   'strapi::query',
   'strapi::body',
