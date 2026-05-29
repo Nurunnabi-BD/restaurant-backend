@@ -206,6 +206,80 @@ export default {
       } else {
         console.log('Food items already exist. Skipping seed.');
       }
+
+      // Check if we have any popular items
+      const existingPopular = await strapi.documents('api::popular-item.popular-item').findMany({
+        limit: 1,
+      });
+
+      if (existingPopular.length === 0) {
+        console.log('No popular items found. Seeding database with popular items...');
+        const popularData = [
+          {
+            title: "Classic Chicken Biryani",
+            description: [{"type": "paragraph", "children": [{"type": "text", "text": "Fragrant long-grain basmati rice layered with juicy marinated chicken, exotic spices, and saffron."}]}],
+            category: "Biryani",
+            price: 220,
+            quantity: 10
+          },
+          {
+            title: "Double Cheese Chicken Burger",
+            description: [{"type": "paragraph", "children": [{"type": "text", "text": "Two crispy chicken patties loaded with double cheddar cheese, lettuce, mayo, and toasted buns."}]}],
+            category: "Burger",
+            price: 240,
+            quantity: 10
+          },
+          {
+            title: "Spicy Chicken Pepperoni Pizza",
+            description: [{"type": "paragraph", "children": [{"type": "text", "text": "Topped with spicy shredded chicken, chicken pepperoni slices, green bell peppers, and mozzarella."}]}],
+            category: "Pizza",
+            price: 580,
+            quantity: 10
+          },
+          {
+            title: "Beef Kala Bhuna",
+            description: [{"type": "paragraph", "children": [{"type": "text", "text": "Traditional Chattagram style slow-fried beef curry cooked with special spices until dark and tender."}]}],
+            category: "Beef",
+            price: 320,
+            quantity: 10
+          }
+        ];
+
+        // Find existing media library files to attach
+        const files = await strapi.documents('plugin::upload.file').findMany({
+          limit: 3,
+        });
+
+        const image1 = files[0] ? { id: files[0].id } : null;
+        const image2 = files[1] ? { id: files[1].id } : (files[0] ? { id: files[0].id } : null);
+        const image3 = files[2] ? { id: files[2].id } : (files[0] ? { id: files[0].id } : null);
+
+        for (const item of popularData) {
+          let selectedImage = null;
+          if (item.category === 'Biryani' || item.category === 'Beef') {
+            selectedImage = image1;
+          } else if (item.category === 'Burger' || item.category === 'Snacks') {
+            selectedImage = image2;
+          } else {
+            selectedImage = image3;
+          }
+
+          await strapi.documents('api::popular-item.popular-item').create({
+            data: {
+              title: item.title,
+              description: item.description,
+              category: item.category,
+              price: item.price,
+              quantity: item.quantity,
+              image: selectedImage,
+              status: 'published',
+            },
+          });
+        }
+        console.log('Database seeded successfully with 4 popular items.');
+      } else {
+        console.log('Popular items already exist. Skipping seed.');
+      }
     } catch (err) {
       console.error('Error seeding database:', err);
     }
